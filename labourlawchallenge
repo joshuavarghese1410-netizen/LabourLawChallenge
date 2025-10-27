@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Labour Law Challenge</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Luckiest+Guy&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        /* Main Menu Styles */
+        #main-menu h1, #main-menu h2, #main-menu button {
+            font-family: 'Luckiest Guy', cursive;
+            letter-spacing: 0.05em;
+        }
+
+        .poppy-btn-menu {
+            transition: all 0.15s ease-out;
+        }
+        .poppy-btn-menu:hover {
+            transform: scale(1.05) translateY(-4px);
+            box-shadow: 0 6px 10px rgba(0,0,0,0.2);
+        }
+
+        /* Game Screen Styles */
+        #game-screen {
+            display: none; /* Hidden by default */
+        }
+
+        /* NEW: Apply poppy font to in-game option buttons AND question */
+        #options-container button, #scenario-text {
+            font-family: 'Luckiest Guy', cursive;
+            letter-spacing: 0.05em; /* Add a little spacing for this font */
+        }
+        
+        /* In-game "poppy" button style */
+        .poppy-btn-game {
+            background-color: #1a1a1a; /* Dark black */
+            color: #fde047; /* Yellow-300 */
+            border: 2px solid #404040; /* Slate-700 */
+            transition: all 0.15s ease-out;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            font-size: 1.125rem; /* text-lg */
+            text-align: left;
+            padding-left: 1.5rem; /* pl-6 */
+        }
+        .poppy-btn-game:hover {
+            background-color: #fde047; /* Yellow-300 */
+            color: #1a1a1a; /* Dark black */
+            border-color: #fde047; /* Yellow-300 */
+            transform: scale(1.03) translateY(-3px);
+            box-shadow: 0 6px 12px rgba(253, 224, 71, 0.2);
+        }
+        .poppy-btn-game .chevron {
+            opacity: 0.5;
+            transition: all 0.15s ease-out;
+        }
+        .poppy-btn-game:hover .chevron {
+            opacity: 1;
+            transform: translateX(5px);
+        }
+        
+        /* Result Styles */
+        #result-popup {
+            display: none; /* Hidden by default */
+            backdrop-filter: blur(5px);
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-200 min-h-screen flex items-center justify-center p-4">
+
+    <!-- Main Menu Screen -->
+    <div id="main-menu" class="w-full max-w-2xl mx-auto text-center p-8 bg-yellow-400 rounded-xl shadow-2xl border-4 border-black">
+        <h1 class="text-6xl font-bold text-black mb-2">LABOUR LAW</h1>
+        <h2 class="text-5xl font-bold text-black mb-10 border-b-4 border-black pb-4">CHALLENGE</h2>
+        
+        <p class="text-xl text-slate-900 mb-8" style="font-family: 'Inter', sans-serif; font-weight: bold;">CHOOSE YOUR ROLE:</p>
+        
+        <div class="space-y-5">
+            <button onclick="startGame('hr')" class="poppy-btn-menu w-full max-w-md mx-auto block bg-black text-yellow-400 text-3xl p-5 rounded-lg border-4 border-black shadow-lg">
+                HR COMPLIANCE OFFICER
+            </button>
+            <button onclick="startGame('judge')" class="poppy-btn-menu w-full max-w-md mx-auto block bg-black text-yellow-400 text-3xl p-5 rounded-lg border-4 border-black shadow-lg">
+                LABOUR TRIBUNAL JUDGE
+            </button>
+            <button onclick="startGame('worker')" class="poppy-btn-menu w-full max-w-md mx-auto block bg-black text-yellow-400 text-3xl p-5 rounded-lg border-4 border-black shadow-lg">
+                FACTORY WORKER
+            </button>
+        </div>
+    </div>
+
+    <!-- Game Screen -->
+    <div id="game-screen" class="w-full max-w-3xl">
+        <!-- HUD (Head-Up Display) -->
+        <div class="flex justify-between items-center mb-4 p-4 bg-slate-950 rounded-lg border border-slate-700 shadow-lg">
+            <div>
+                <span class="text-sm text-yellow-400 uppercase" style="font-family: 'Luckiest Guy', cursive; letter-spacing: 0.05em;">Role</span>
+                <h2 id="role-title" class="text-2xl font-bold text-white"></h2>
+            </div>
+            <div class="text-right">
+                <span class="text-sm text-yellow-400 uppercase" style="font-family: 'Luckiest Guy', cursive; letter-spacing: 0.05em;">Score</span>
+                <div id="score" class="text-3xl font-bold text-white">100</div>
+            </div>
+            <div class="text-right">
+                <span class="text-sm text-yellow-400 uppercase" style="font-family: 'Luckiest Guy', cursive; letter-spacing: 0.05em;">Scenario</span>
+                <div id="scenario-counter" class="text-3xl font-bold text-white">1 / 10</div>
+            </div>
+        </div>
+
+        <!-- Scenario Area -->
+        <div id="scenario-container" class="transition-opacity duration-300">
+            <!-- Image Placeholder -->
+            <div class="mb-5">
+                <img id="scenario-image" src="https://placehold.co/900x300/334155/E2E8F0?text=Loading+Scenario..." alt="Scenario Image" class="w-full h-48 object-cover rounded-lg border-4 border-slate-700 shadow-md">
+            </div>
+
+            <!-- Question Box -->
+            <!-- FIXED: Removed hard-coded bg-black and text-yellow-300 -->
+            <p id="scenario-text" class="text-2xl leading-relaxed mb-6 p-5 rounded-lg border-4 shadow-md transition-colors duration-300"></p>
+
+            <!-- Options Container -->
+            <div id="options-container" class="space-y-4">
+                <!-- Options will be dynamically inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Result Popup -->
+    <div id="result-popup" class_name="fixed inset-0 bg-slate-900 bg-opacity-80 flex items-center justify-center p-4">
+        <div id="result-content" class="text-center p-8 rounded-xl shadow-2xl w-full max-w-xl border-4">
+            <h2 id="result-title" class="text-5xl font-bold mb-4" style="font-family: 'Luckiest Guy', cursive;"></h2>
+            <p id="result-explanation" class="text-lg mb-4"></p>
+            <div id="reality-check" class="p-4 rounded-lg text-left text-sm mb-6">
+                <strong id="reality-check-title" class="block text-lg mb-2" style="font-family: 'Luckiest Guy', cursive;"></strong>
+                <p id="reality-check-text"></p>
+            </div>
+            <button id="next-button" class="w-full text-2xl p-4 rounded-lg text-black" style="font-family: 'Luckiest Guy', cursive; letter-spacing: 0.05em;"></button>
+        </div>
+    </div>
+
+
+    <script>
+        const scenarios = {
+            hr: [
+                {
+                    question: "A manager reports the main ventilation fan in the chemical mixing area is broken. Fixing it will stop production for 4 hours.",
+                    img: "https://placehold.co/900x300/DC2626/FFFFFF/png?text=Ventilation+Broken+-+DANGER&font=luckiest-guy",
+                    colors: { bg: '#DC2626', text: '#FFFFFF', border: '#DC2626' },
+                    options: [
+                        { text: "Halt work in that section immediately. Safety first.", correct: true },
+                        { text: "Keep production going. The fumes aren't *that* bad.", correct: false }
+                    ],
+                    explanation: "Correct. Section 13 of the Factories Act, 1948, mandates proper ventilation. Allowing work to continue would be a criminal violation.",
+                    realityCheck: "In 2024, IndustriALL reported over 240 workplace accidents in India, killing over 400 workers, with many accidents occurring in the chemical sector due to safety lapses."
+                },
+                {
+                    question: "It's 2 PM. To meet a deadline, a manager has ordered 50 workers to stay until 10 PM. Their normal shift ends at 5 PM.",
+                    img: "https://placehold.co/900x300/F59E0B/000000/png?text=FORCED+OVERTIME&font=luckiest-guy",
+                    colors: { bg: '#F59E0B', text: '#000000', border: '#F59E0B' },
+                    options: [
+                        { text: "Approve the overtime. The deadline is critical.", correct: false },
+                        { text: "Block the order. It violates rules on working hours and overtime notice.", correct: true }
+                    ],
+                    explanation: "Correct. The Factories Act restricts weekly hours and requires proper notice and payment for overtime. You cannot arbitrarily force workers to stay.",
+                    realityCheck: "A 2023 report on India's garment industry noted that 'excessive overtime' and 'abusive working conditions' are key indicators of forced labour, which remains a persistent problem."
+                },
+                {
+                    question: "A worker is 15 minutes late. The floor manager wants to cut his pay for half the day as a punishment.",
+                    img: "https://placehold.co/900x300/3B82F6/FFFFFF/png?text=Disciplinary+Action&font=luckiest-guy",
+                    colors: { bg: '#3B82F6', text: '#FFFFFF', border: '#3B82F6' },
+                    options: [
+                        { text: "Tell the manager to proceed. We need discipline.", correct: false },
+                        { text: "Check the company's certified 'Standing Orders' for the official penalty for lateness.", correct: true }
+                    ],
+                    explanation: "Correct. The Industrial Employment (Standing Orders) Act, 1946, governs this. All disciplinary actions, including fines, must follow the certified Standing Orders.",
+                    realityCheck: "The Standing Orders Act was created to prevent employers from having arbitrary and unwritten rules that could be used to exploit workers."
+                },
+                {
+                    question: "A worker, who was *not* wearing his optional safety gloves, badly injures his hand on a machine.",
+                    img: "https://placehold.co/900x300/DC2626/FFFFFF/png?text=WORKER+INJURED&font=luckiest-guy",
+                    colors: { bg: '#DC2626', text: '#FFFFFF', border: '#DC2626' },
+                    options: [
+                        { text: "Deny his compensation claim. It's his own fault for ignoring optional safety gear.", correct: false },
+                        { text: "Report the injury and begin the compensation process. The injury occurred during employment.", correct: true }
+                    ],
+                    explanation: "Correct. The Employees' Compensation Act makes the employer liable for injuries 'arising out of and in the course of employment,' even if the worker was negligent (with some exceptions).",
+                    realityCheck: "The government informed Parliament that in 2024 alone, 62 accidents were reported in ordnance factories, and compensation is provided as per the Employees' Compensation Act, 1923."
+                },
+                {
+                    question: "The toilets in Wing C are blocked and filthy. A supervisor says, 'It's fine, they can walk to Wing A.'",
+                    img: "https://placehold.co/900x300/F59E0B/000000/png?text=Broken+Sanitation&font=luckiest-guy",
+                    colors: { bg: '#F59E0B', text: '#000000', border: '#F59E0B' },
+                    options: [
+                        { text: "Order Wing C's toilets to be shut and cleaned immediately.", correct: true },
+                        { text: "Ignore it. As long as *some* toilets are available, we are compliant.", correct: false }
+                    ],
+                    explanation: "Correct. Section 19 of the Factories Act, 1948, mandates that sufficient, clean, and accessible latrine and urinal accommodations must be provided for all workers.",
+                    realityCheck: "A 2023 report on women in the garment industry highlighted inadequate and unhygienic sanitation facilities as a major occupational health risk and a form of gender-based discrimination."
+                },
+                {
+                    question: "A female worker requests 26 weeks of paid maternity leave. Your finance manager says the company policy is only 12 weeks.",
+                    img: "https://placehold.co/900x300/3B82F6/FFFFFF/png?text=Maternity+Leave+Request&font=luckiest-guy",
+                    colors: { bg: '#3B82F6', text: '#FFFFFF', border: '#3B82F6' },
+                    options: [
+                        { text: "Tell the manager the law supersedes company policy. Approve 26 weeks.", correct: true },
+                        { text: "Stick to the 12-week company policy. It's what's in our budget.", correct: false }
+                    ],
+                    explanation: "Correct. The Maternity Benefit (Amendment) Act, 2017, mandates 26 weeks of paid leave for the first two children. A company policy cannot offer less than the statutory requirement.",
+                    realityCheck: "Despite the 2017 amendment, compliance remains a major issue. Many women in the unorganized sector, or on contract, are either unaware of their rights or are denied them."
+                },
+                {
+                    question: "You need 50 temporary workers for a 3-month project. A 'contractor' offers to supply them, handle their payroll, and take a cut.",
+                    img: "https://placehold.co/900x300/6D28D9/FFFFFF/png?text=Contract+Labour&font=luckiest-guy",
+                    colors: { bg: '#6D28D9', text: '#FFFFFF', border: '#6D28D9' },
+                    options: [
+                        { text: "Ensure the contractor is licensed and your establishment is registered under the Contract Labour Act.", correct: true },
+                        { text: "Hire them. It's the contractor's problem, not ours. We just pay the bill.", correct: false }
+                    ],
+                    explanation: "Correct! As the 'principal employer,' the factory is responsible for ensuring the contractor is licensed under the Contract Labour (Regulation & Abolition) Act, 1970.",
+                    realityCheck: "The share of contract workers in India's organized manufacturing sector hit a record high of 42% in 2023-24. Firms use this to gain flexibility, but it often leaves workers with lower pay and fewer benefits."
+                },
+                {
+                    question: "A 17-year-old high school student applies for a job on the factory floor during his summer break.",
+                    img: "https://placehold.co/900x300/F59E0B/000000/png?text=Adolescent+Worker&font=luckiest-guy",
+                    colors: { bg: '#F59E0B', text: '#000000', border: '#F59E0B' },
+                    options: [
+                        { text: "Hire him. He's an 'adolescent' (above 14), not a 'child'.", correct: true },
+                        { text: "Reject him. All factory work is too hazardous for anyone under 18.", correct: false }
+                    ],
+                    explanation: "This is tricky, but Correct. The Factories Act allows 'adolescents' (14-18) to work, BUT only after a fitness certificate from a doctor and with restricted hours (not at night).",
+                    realityCheck: "While 'child labour' (under 14) is banned, the employment of adolescents in non-hazardous roles is regulated. However, distinguishing between hazardous and non-hazardous work is often a grey area."
+                },
+                {
+                    question: "The workers' union submits a new 'Charter of Demands' asking for higher wages. Your CEO tells you to ignore it.",
+                    img: "https://placehold.co/900x300/DC2626/FFFFFF/png?text=UNION+DEMANDS&font=luckiest-guy",
+                    colors: { bg: '#DC2626', text: '#FFFFFF', border: '#DC2626' },
+                    options: [
+                        { text: "Advise the CEO that you must formally respond and offer to meet, or 'commence conciliation'.", correct: true },
+                        { text: "Ignore the letter as instructed. It's just a list of demands.", correct: false }
+                    ],
+                    explanation: "Correct. Refusing to engage in collective bargaining or respond to union demands can be seen as an 'unfair labour practice' and can trigger a formal 'industrial dispute'.",
+                    realityCheck: "The Industrial Disputes Act, 1947, was created to provide a legal framework for resolving conflicts between employers and unions through conciliation and adjudication, rather than constant strikes."
+                },
+                {
+                    question: "An employee, who was fired 2 months ago, has just won his case at the Labour Court. You are ordered to reinstate him.",
+                    img: "https://placehold.co/900x300/3B82F6/FFFFFF/png?text=Court+Order+-+REINSTATE&font=luckiest-guy",
+                    colors: { bg: '#3B82F6', text: '#FFFFFF', border: '#3B82F6' },
+                    options: [
+                        { text: "Comply with the 'award' from the Labour Court immediately.", correct: true },
+                        { text: "Ignore it. He was a bad worker and we already replaced him.", correct: false }
+                    ],
+                    explanation: "Correct. An 'award' from a Labour Court or Tribunal is legally binding. Failure to implement it can result in financial penalties and even imprisonment.",
+                    realityCheck: "While employers can appeal to the High Court, they cannot simply ignore a Labour Court's award. This is the core enforcement mechanism of the Industrial Disputes Act."
+                }
+            ],
+            judge: [
+                {
+                    question: "A worker was fired for 'disorderly conduct' after arguing with his manager *outside* the factory gates, *after* his shift.",
+                    img: "https://placehold.co/900x300/6D28D9/FFFFFF/png?text=Case%3A+Fired+for+Conduct&font=luckiest-guy",
+                    colors: { bg: '#6D28D9', text: '#FFFFFF', border: '#6D28D9' },
+                    options: [
+                        { text: "Uphold the firing. His conduct brings the company into disrepute.", correct: false },
+                        { text: "Rule the firing as wrongful. The 'Standing Orders' for conduct don't apply outside work premises and hours.", correct: true }
+                    ],
+                    explanation: "Correct. You would rule the firing as wrongful. The Supreme Court has held that the act must have a rational connection with the employment, which is not the case here.",
+                    realityCheck: "The Standing Orders Act is often tested on its 'jurisdiction.' Judges must balance a company's interest in discipline with a worker's right to a private life."
+                },
+                {
+                    question: "A worker on his way *home* from the factory is hit by a car 1km away from the gate. He claims workplace compensation.",
+                    img: "https://placehold.co/900x300/DC2626/FFFFFF/png?text=Case%3A+Commuting+Injury&font=luckiest-guy",
+                    colors: { bg: '#DC2626', text: '#FFFFFF', border: '#DC2626' },
+                    options: [
+                        { text: "Grant compensation. The 'Doctrine of Notional Extension' applies.", correct: true },
+                        { text: "Deny compensation. The accident did not happen on factory premises.", correct: false }
+                    ],
+                    explanation: "Correct. You would likely grant compensation. Courts have established the 'Doctrine of Notional Extension,' which extends the 'course of employment' to the worker's commute home.",
+                    realityCheck: "Cases like *General Manager, B.E.S.T. Undertaking v. Mrs. Agnes* were critical in establishing that the employer's liability extends beyond the factory walls to the worker's travel."
+                },
+                {
+                    question: "A factory's 'Standing Orders' allow them to fire any worker for 'any other reason' not listed. A worker challenges this clause.",
+                    img: "https://placehold.co/900x300/F59E0B/000000/png?text=Case%3A+Standing+Orders+Fairness&font=luckiest-guy",
+                    colors: { bg: '#F59E0B', text: '#000000', border: '#F59E0B' },
+                    options: [
+                        { text: "Strike down the clause. It is 'void for vagueness' and arbitrary.", correct: true },
+                        { text: "Uphold the clause. It gives the employer necessary flexibility.", correct: false }
+                    ],
+                    explanation: "Correct. You would strike down the clause. The Industrial Employment (Standing Orders) Act requires rules to be precise. A 'catch-all' clause is unfair and legally invalid.",
+                    realityCheck: "The role of the 'Certifying Officer' and, later, the courts, is not just to 'rubber stamp' the employer's rules, but to ensure they are fair, reasonable, and unambiguous."
+                },
+                {
+                    question: "A union held a strike. The company argues it's illegal because the union didn't give 14 days' notice.",
+                    img: "https://placehold.co/900x300/DC2626/FFFFFF/png?text=Case%3A+Illegal+Strike%3F&font=luckiest-guy",
+                    colors: { bg: '#DC2626', text: '#FFFFFF', border: '#DC2626' },
+                    options: [
+                        { text: "Declare the strike illegal. The Industrial Disputes Act requires notice.", correct: true },
+                        { text: "Declare the strike legal. The 'right to strike' is fundamental.", correct: false }
+                    ],
+                    explanation: "Correct. You must declare the strike illegal. The Industrial Disputes Act, 1947, explicitly prohibits strikes (and lock-outs) without 14 days' notice in public utility services.",
+                    realityCheck: "The 'right to strike' is not a fundamental right in India, but a legal right, meaning it is heavily regulated by law and can be deemed illegal if procedural rules are not followed."
+                },
+                {
+                    question: "A worker dies of a heart attack *during* his shift due to pre-existing heart disease. His family claims compensation.",
+                    img: "https://placehold.co/900x300/DC2626/FFFFFF/png?text=Case%3A+Heart+Attack+at+Work&font=luckiest-guy",
+                    colors: { bg: '#DC2626', text: '#FFFFFF', border: '#DC2626' },
+                    options: [
+                        { text: "Grant compensation. The stress of the work contributed to the death.", correct: true },
+                        { text: "Deny compensation. The death was from a natural, pre-existing condition.", correct: false }
+                    ],
+                    explanation: "Correct. You would grant compensation. The law is clear: it's not required that work *caused* the injury, only that the injury occurred 'in the course of employment.'",
+                    realityCheck: "The Employees' Compensation Act covers this. Even if an ailment is pre-existing, if the strain of normal work duties aggravates it and leads to death, the employer is liable."
+                },
+                {
+                    question: "A company wants to hire contract labour for 'core' activities, like operating main machinery, which permanent workers also do.",
+                    img: "https://placehold.co/900x300/F59E0B/000000/png?text=Case%3A+Contract+Labour+for+Core+Job&font=luckiest-guy",
+                    colors: { bg: '#F59E0B', text: '#000000', border: '#F59E0B' },
+                    options: [
+                        { text: "Prohibit it. The Contract Labour Act is meant to *abolish* contract work for core, perennial jobs.", correct: true },
+                        { text: "Allow it. It's the company's decision how to staff their factory.", correct: false }
+                    ],
+                    explanation: "Correct. You would prohibit this. The Contract Labour (Regulation & Abolition) Act, 1970, allows the government to ban contract labour for 'core' activities in an establishment.",
+                    realityCheck: "The Supreme Court case *SAIL vs. Union of India* was a landmark judgment. It clarified that while contract workers don't get *automatic* absorption, the Act's primary goal is to prevent 'sham' contracts for regular work."
+                },
+                {
+                    question: "A worker was fired after a disciplinary inquiry where he was *denied* the right to have a lawyer represent him.",
+                    img: "https://placehold.co/900x300/6D28D9/FFFFFF/png?text=Case%3A+Denied+Legal+Counsel&font=luckiest-guy",
+                    colors: { bg: '#6D28D9', text: '#FFFFFF', border: '#6D28D9' },
+                    options: [
+                        { text: "Uphold the firing. A domestic inquiry isn't a criminal trial.", correct: false },
+                        { text: "Void the firing. Denying representation violates 'Principles of Natural Justice'.", correct: true }
+                    ],
+                    explanation: "Correct. You would void the firing. This is a violation of the Principles of Natural Justice, which are the minimum standards of fairness (like 'audi alteram partem' - hear the other side).",
+                    realityCheck: "In cases like *Board of Trustees of the Port of Bombay v. Dilipkumar*, the Supreme Court affirmed that while a lawyer isn't *always* required, in complex cases, denying representation is unfair."
+                },
+                {
+                    question: "A conciliation meeting between a union and management fails. The government refuses to 'refer' the dispute to your Tribunal.",
+                    img: "https://placehold.co/900x300/3B82F6/FFFFFF/png?text=Case%3A+Govt+Refuses+Referral&font=luckiest-guy",
+                    colors: { bg: '#3B82F6', text: '#FFFFFF', border: '#3B82F6' },
+                    options: [
+                        { text: "The government's decision is final. You cannot take the case.", correct: false },
+                        { text: "The union can challenge the government's refusal in the High Court.", correct: true }
+                    ],
+                    explanation: "Correct. While the government has discretion under Section 10 of the ID Act, it is not absolute. If the refusal is irrelevant, extraneous, or arbitrary, it can be challenged.",
+                    realityCheck: "In *State of Bombay v. K.P. Krishnan*, the court held that the government cannot refuse to refer a dispute just because it thinks the workers are in the wrong. It must have valid, non-prejudicial reasons."
+                },
+                {
+                    question: "An employer and union signed a settlement 'in conciliation'. A different, smaller union wants to challenge it.",
+                    img: "https://placehold.co/900x300/3B82F6/FFFFFF/png?text=Case%3A+Settlement+Challenge&font=luckiest-guy",
+                    colors: { bg: '#3B82F6', text: '#FFFFFF', border: '#3B82F6' },
+                    options: [
+                        { text: "Dismiss the challenge. A 'settlement in conciliation' is binding on ALL workers in the factory.", correct: true },
+                        { text: "Hear the challenge. The smaller union never signed it.", correct: false }
+                    ],
+                    explanation: "Correct. You would dismiss the challenge. Section 18(3) of the ID Act states that a settlement reached 'in conciliation' is binding on all parties, including all present and *future* workmen.",
+                    realityCheck: "This is a crucial distinction. A private settlement (Section 18(1)) only binds the signatories. A settlement in *conciliation* (Section 18(3)) binds the entire establishment, ensuring industrial peace."
+                },
+                {
+                    question: "A worker is fired. The company gives you the 'domestic inquiry' report as proof. You find the inquiry was biased and unfair.",
+                    img: "https://placehold.co/900x300/F59E0B/000000/png?text=Case%3A+Biased+Inquiry&font=luckiest-guy",
+                    colors: { bg: '#F59E0B', text: '#000000', border: '#F59E0B' },
+                    options: [
+                        { text: "You must order reinstatement, as the inquiry is invalid.", correct: false },
+                        { text: "You must allow the company to present all its evidence *directly to you* at the Tribunal.", correct: true }
+                    ],
+                    explanation: "Correct. As per Section 11A of the ID Act, if the domestic inquiry is found to be defective, the employer has the right to present their evidence 'de novo' (from the beginning) to the Tribunal.",
+                    realityCheck: "In *Workmen of Firestone Tyre v. Management*, the Supreme Court clarified Section 11A. The Tribunal acts as the ultimate arbiter, and can even reduce the punishment if it's 'too harsh,' even if the guilt is proven."
+                }
+            ],
+            worker: [
+                {
+                    question: "You are pregnant and work at a factory with 60 employees. You request 26 weeks of paid leave. HR says you are only eligible for 12.",
+                    img: "https://placehold.co/900x300/3B82F6/FFFFFF/png?text=My+Maternity+Leave&font=luckiest-guy",
+                    colors: { bg: '#3B82F6', text: '#FFFFFF', border: '#3B82F6' },
+                    options: [
+                        { text: "You are legally entitled to 26 weeks of paid leave.", correct: true },
+                        { text: "HR is right. The 26-week rule is only for government jobs.", correct: false }
+                    ],
+                    explanation: "Correct! The Maternity Benefit (Amendment) Act, 2017, applies to all establishments with 10 or more employees. You are entitled to 26 weeks for your first two children.",
+                    realityCheck: "The 2017 law also mandates that any establishment with 50+ employees must provide a 'crèche' (daycare) facility, a right many workers and even employers are unaware of."
+                },
+                {
+                    question: "You are hired on a 'Fixed-Term Contract' for one year. The company says this means you get no benefits, like leave or compensation.",
+                    img: "https://placehold.co/900x300/F59E0B/000000/png?text=My+Contract&font=luckiest-guy",
+                    colors: { bg: '#F59E0B', text: '#000000', border: '#F59E0B' },
+                    options: [
+                        { text: "This is illegal. You must be treated on par with permanent workers for benefits.", correct: true },
+                        { text: "This is legal. 'Contract' means 'no benefits'.", correct: false }
+                    ],
+                    explanation: "Correct! The new labour codes (and many court judgments) mandate that fixed-term employees must be given the same statutory benefits (like leave, ESI, compensation) as permanent workers.",
+                    realityCheck: "The rise of 'fixed-term contracts' is a major trend. While it gives employers flexibility, the law is clear that it cannot be used to create a second class of workers denied basic rights."
+                },
+                {
+                    question: "Your union is angry about low pay. The union leader calls for an immediate 'down tools' strike, starting right now.",
+                    img: "https://placehold.co/900x300/DC2626/FFFFFF/png?text=Sudden+Strike%21&font=luckiest-guy",
+                    colors: { bg: '#DC2626', text: '#FFFFFF', border: '#DC2626' },
+                    options: [
+                        { text: "This is a 'lightning strike' and is illegal. You could be fired.", correct: true },
+                        { text: "This is a legal strike. You have a right to protest.", correct: false }
+                    ],
+                    explanation: "Correct. This is an illegal 'lightning strike.' The Industrial Disputes Act requires a 14-day notice before striking, giving time for conciliation. You could lose your wages or even your job.",
+                    realityCheck: "The 'right to strike' is not a fundamental right in India, but a legal right, meaning it is heavily regulated by law and can be deemed illegal if procedural rules are not followed."
+                },
+                {
+                    question: "The factory has been using contract workers to clean the toilets for 10 years. You are a contract worker doing this job.",
+                    img: "https://placehold.co/900x300/6D28D9/FFFFFF/png?text=My+Contract+Job&font=luckiest-guy",
+                    colors: { bg: '#6D28D9', text: '#FFFFFF', border: '#6D28D9' },
+                    options: [
+                        { text: "Your union can petition the government to 'abolish' contract labour for this job and make you permanent.", correct: true },
+                        { text: "This is normal. Cleaning is not a 'core' job, so it will always be on contract.", correct: false }
+                    ],
+                    explanation: "Correct. If a job is 'perennial' (year-round) and necessary for the factory's operation (like sanitation), the union can petition to have contract labour for it abolished.",
+                    realityCheck: "This is the 'Abolition' part of the Contract Labour (Regulation & Abolition) Act. It's meant to stop factories from using 'sham' contracts for jobs that are permanent and essential."
+                },
+                {
+                    question: "A co-worker is badly injured by a machine. The manager, a friend of his, says, 'Don't worry, I'll pay your hospital bills myself.'",
+                    img: "https://placehold.co/900x300/DC2626/FFFFFF/png?text=My+Friend+is+Hurt&font=luckiest-guy",
+                    colors: { bg: '#DC2626', text: '#FFFFFF', border: '#DC2626' },
+                    options: [
+                        { text: "This is wrong. The injury MUST be reported and a claim filed under the Employees' Compensation Act.", correct: true },
+                        { text: "This is good. A private deal is faster and avoids paperwork.", correct: false }
+                    ],
+                    explanation: "Correct. A private agreement is illegal. The injury must be reported to the Commissioner, and compensation must be paid as per the formula in the Employees'Compensation Act.",
+                    realityCheck: "The law (Section 17) explicitly states that any 'contracting out' or private deal that reduces the employer's liability is 'null and void.' This is to protect injured workers from being short-changed."
+                },
+                {
+                    question: "The factory provides drinking water from a tap, but it's next to the urinal and smells bad. You have to buy bottled water.",
+                    img: "https://placehold.co/900x300/F59E0B/000000/png?text=Bad+Drinking+Water&font=luckiest-guy",
+                    colors: { bg: '#F59E0B', text: '#000000', border: '#F59E0B' },
+                    options: [
+                        { text: "This is a violation of the Factories Act.", correct: true },
+                        { text: "This is not a violation, as long as *some* water is provided.", correct: false }
+                    ],
+                    explanation: "Correct. Section 18 of the Factories Act mandates 'wholesome' drinking water and specifies it must be kept at least 6 meters away from any washing place, urinal, or latrine.",
+                    realityCheck: "This is a common violation. The 'Works Committee' (a joint committee of workers and management) is the correct place to raise this issue formally inside the factory."
+                },
+                {
+                    question: "You've worked at the factory for 10 years. The company posts a new 'Standing Order' that says 'All workers over 50 can be fired.'",
+                    img: "https://placehold.co/900x300/DC2626/FFFFFF/png?text=New+Unfair+Rule&font=luckiest-guy",
+                    colors: { bg: '#DC2626', text: '#FFFFFF', border: '#DC2626' },
+                    options: [
+                        { text: "This new rule is illegal. It's discriminatory and not 'fair or reasonable'.", correct: true },
+                        { text: "This is legal. The company can set its own retirement policies.", correct: false }
+                    ],
+                    explanation: "Correct. A 'Standing Order' must be 'fair or reasonable.' A Certifying Officer or Labour Court would strike this down as arbitrary and discriminatory.",
+                    realityCheck: "Workers and their unions have the right to object to any new Standing Order, or any 'modification,' and appeal it if they believe it is unfair, unreasonable, or illegal."
+                },
+                {
+                    question: "Your wife, who works at another factory, is fired *because* she told HR she was pregnant.",
+                    img: "https://placehold.co/900x300/DC2626/FFFFFF/png?text=Fired+for+Pregnancy&font=luckiest-guy",
+                    colors: { bg: '#DC2626', text: '#FFFFFF', border: '#DC2626' },
+                    options: [
+                        { text: "This is an automatic 'unfair labour practice' and is illegal.", correct: true },
+                        { text: "This is legal. A company can fire anyone during their probation period.", correct: false }
+                    ],
+                    explanation: "Correct. Section 12 of the Maternity Benefit Act makes it illegal for an employer to dismiss a woman on account of her pregnancy. This is a very serious violation.",
+                    realityCheck: "In the case *Neera Mathur v. LIC*, the Supreme Court held that asking for pregnancy-related details at the time of hiring, and then firing based on them, was a violation of a woman's right to privacy."
+                },
+                {
+                    question: "Management has suddenly 'locked out' the factory and you can't go to work. The gates are chained.",
+                    img: "https://placehold.co/900x300/DC2626/FFFFFF/png?text=FACTORY+LOCKED%21&font=luckiest-guy",
+                    colors: { bg: '#DC2626', text: '#FFFFFF', border: '#DC2626' },
+                    options: [
+                        { text: "If they didn't give 14 days' notice, this 'lock-out' is illegal.", correct: true },
+                        { text: "This is the employer's right. It's their factory.", correct: false }
+                    ],
+                    explanation: "Correct. Just like a strike, an employer 'lock-out' is also regulated. If it's a public utility, they must give 14 days' notice, otherwise it's an illegal lock-out.",
+                    realityCheck: "Workers affected by an illegal lock-out are entitled to their full wages for the period they were prevented from working. The 'right to strike' and 'right to lock-out' are treated as two sides of the same coin."
+                },
+                {
+                    question: "Your manager asks you to sign a paper that says, 'I agree not to claim any compensation if I get injured.'",
+                    img: "https://placehold.co/900x300/F59E0B/000000/png?text=Sign+This+Waiver&font=luckiest-guy",
+                    colors: { bg: '#F59E0B', text: '#000000', border: '#F59E0B' },
+                    options: [
+                        { text: "This paper is 'null and void.' You cannot sign away your statutory rights.", correct: true },
+                        { text: "You must sign it. It's a condition of employment.", correct: false }
+                    ],
+                    explanation: "Correct! This is called 'contracting out.' Section 17 of the Employees' Compensation Act makes any such agreement, signed before or after an injury, completely invalid.",
+                    realityCheck: "This law exists precisely because of the unequal bargaining power between an employer and a worker. It ensures a worker cannot be coerced into signing away their right to safety and compensation."
+                }
+            ]
+        };
+
+        let currentRole = '';
+        let currentScenarios = [];
+        let scenarioIndex = 0;
+        let currentScore = 100;
+
+        const mainMenu = document.getElementById('main-menu');
+        const gameScreen = document.getElementById('game-screen');
+        const roleTitle = document.getElementById('role-title');
+        const scoreDisplay = document.getElementById('score');
+        const scenarioCounter = document.getElementById('scenario-counter');
+        const scenarioImage = document.getElementById('scenario-image');
+        const scenarioText = document.getElementById('scenario-text');
+        const optionsContainer = document.getElementById('options-container');
+        const resultPopup = document.getElementById('result-popup');
+        const resultContent = document.getElementById('result-content');
+        const resultTitle = document.getElementById('result-title');
+        const resultExplanation = document.getElementById('result-explanation');
+        const realityCheck = document.getElementById('reality-check');
+        const realityCheckTitle = document.getElementById('reality-check-title');
+        const realityCheckText = document.getElementById('reality-check-text');
+        const nextButton = document.getElementById('next-button');
+
+        function startGame(role) {
+            currentRole = role;
+            currentScenarios = scenarios[role];
+            scenarioIndex = 0;
+            currentScore = 100;
+            
+            // Set role title
+            if (role === 'hr') roleTitle.innerText = 'HR Compliance Officer';
+            if (role === 'judge') roleTitle.innerText = 'Labour Tribunal Judge';
+            if (role === 'worker') roleTitle.innerText = 'Factory Worker';
+
+            updateScore();
+            
+            // Fade out main menu, fade in game
+            mainMenu.classList.add('transition-opacity', 'duration-300', 'opacity-0');
+            setTimeout(() => {
+                mainMenu.style.display = 'none';
+                gameScreen.style.display = 'block';
+                gameScreen.classList.add('transition-opacity', 'duration-300', 'opacity-0');
+                loadScenario();
+                setTimeout(() => {
+                    gameScreen.classList.remove('opacity-0');
+                }, 50);
+            }, 300);
+        }
+
+        function loadScenario() {
+            if (scenarioIndex >= currentScenarios.length) {
+                showFinalScore();
+                return;
+            }
+
+            const scenario = currentScenarios[scenarioIndex];
+            
+            // Update HUD
+            scenarioCounter.innerText = `${scenarioIndex + 1} / ${currentScenarios.length}`;
+            
+            // Update Image
+            scenarioImage.src = scenario.img;
+            
+            // Update Question Box Text, BG Color, and Text Color
+            scenarioText.innerText = scenario.question;
+            scenarioText.style.backgroundColor = scenario.colors.bg;
+            scenarioText.style.color = scenario.colors.text;
+            scenarioText.style.borderColor = scenario.colors.border; // Match border to bg
+
+            // Clear old options and create new ones
+            optionsContainer.innerHTML = '';
+            scenario.options.forEach(option => {
+                const button = document.createElement('button');
+                button.className = 'poppy-btn-game w-full p-5 rounded-lg flex justify-between items-center';
+                button.innerHTML = `
+                    <span>${option.text}</span>
+                    <span class="chevron text-2xl font-bold">&gt;</span>
+                `;
+                button.onclick = () => selectOption(option);
+                optionsContainer.appendChild(button);
+            });
+            
+            // Fade in scenario
+            document.getElementById('scenario-container').classList.remove('opacity-0');
+        }
+
+        function selectOption(option) {
+            // Fade out scenario
+            document.getElementById('scenario-container').classList.add('opacity-0');
+            
+            const scenario = currentScenarios[scenarioIndex];
+            let title, bgColor, borderColor, btnColor, btnTextColor;
+
+            if (option.correct) {
+                title = "CORRECT!";
+                bgColor = 'bg-emerald-900';
+                borderColor = 'border-emerald-400';
+                btnColor = 'bg-emerald-400';
+                btnTextColor = 'text-black';
+            } else {
+                title = "INCORRECT!";
+                bgColor = 'bg-red-900';
+                borderColor = 'border-red-400';
+                btnColor = 'bg-red-400';
+                btnTextColor = 'text-white';
+                currentScore -= 10;
+            }
+
+            updateScore();
+
+            // Set popup content
+            resultTitle.innerText = title;
+            resultExplanation.innerText = scenario.explanation;
+            realityCheckText.innerText = scenario.realityCheck;
+            
+            // Set popup colors
+            resultContent.className = `text-center p-8 rounded-xl shadow-2xl w-full max-w-2xl border-4 ${bgColor} ${borderColor} text-white`;
+            realityCheck.className = `p-4 rounded-lg text-left text-sm mb-6 ${option.correct ? 'bg-emerald-950' : 'bg-red-950'} bg-opacity-50`;
+            realityCheckTitle.innerText = "Reality Check:";
+            nextButton.className = `w-full text-2xl p-4 rounded-lg ${btnColor} ${btnTextColor}`;
+            nextButton.style.fontFamily = "'Luckiest Guy', cursive";
+            
+            scenarioIndex++;
+            if (scenarioIndex >= currentScenarios.length) {
+                nextButton.innerText = "FINISH GAME";
+                nextButton.onclick = showFinalScore;
+            } else {
+                nextButton.innerText = "NEXT SCENARIO >";
+                nextButton.onclick = hideResult;
+            }
+
+            // Show popup
+            setTimeout(() => {
+                resultPopup.style.display = 'flex';
+                resultPopup.classList.add('transition-opacity', 'duration-300', 'opacity-0');
+                setTimeout(() => resultPopup.classList.remove('opacity-0'), 50);
+            }, 300);
+        }
+
+        function hideResult() {
+            resultPopup.classList.add('opacity-0');
+            setTimeout(() => {
+                resultPopup.style.display = 'none';
+                loadScenario();
+            }, 300);
+        }
+        
+        function showFinalScore() {
+            let title;
+            if (currentScore >= 80) {
+                title = "EXCELLENT!";
+                resultContent.className = "text-center p-8 rounded-xl shadow-2xl w-full max-w-2xl border-4 bg-emerald-900 border-emerald-400 text-white";
+                nextButton.className = "w-full text-2xl p-4 rounded-lg bg-emerald-400 text-black";
+            } else if (currentScore >= 50) {
+                title = "GOOD JOB!";
+                resultContent.className = "text-center p-8 rounded-xl shadow-2xl w-full max-w-2xl border-4 bg-sky-900 border-sky-400 text-white";
+                nextButton.className = "w-full text-2xl p-4 rounded-lg bg-sky-400 text-black";
+            } else {
+                title = "FAILED!";
+                resultContent.className = "text-center p-8 rounded-xl shadow-2xl w-full max-w-2xl border-4 bg-red-900 border-red-400 text-white";
+                nextButton.className = "w-full text-2xl p-4 rounded-lg bg-red-400 text-white";
+            }
+            
+            resultTitle.innerText = title;
+            resultExplanation.innerHTML = `You completed the <strong class="text-yellow-300">${roleTitle.innerText}</strong> challenge with a final score of: <br><span class="text-7xl font-bold text-white">${currentScore}</span>`;
+            realityCheck.style.display = 'none';
+            
+            nextButton.innerText = "RESTART";
+            nextButton.onclick = restartGame;
+            nextButton.style.fontFamily = "'Luckiest Guy', cursive";
+            
+            resultPopup.style.display = 'flex';
+            resultPopup.classList.remove('opacity-0');
+G        }
+
+        function restartGame() {
+            resultPopup.classList.add('opacity-0');
+            gameScreen.classList.add('opacity-0');
+            
+            setTimeout(() => {
+                resultPopup.style.display = 'none';
+                gameScreen.style.display = 'none';
+                mainMenu.style.display = 'block';
+                realityCheck.style.display = 'block'; // Show reality check again for next round
+                setTimeout(() => {
+                    mainMenu.classList.remove('opacity-0');
+                }, 50);
+            }, 300);
+        }
+
+        function updateScore() {
+            scoreDisplay.innerText = currentScore;
+            if (currentScore < 50) {
+                scoreDisplay.classList.add('text-red-500');
+            } else {
+                scoreDisplay.classList.remove('text-red-500');
+            }
+        }
+
+    </script>
+</body>
+</html>
+
